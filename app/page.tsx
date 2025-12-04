@@ -20,6 +20,7 @@ export default function Home() {
   const [uploadMethod, setUploadMethod] = useState<'pdf' | 'json' | 'form'>('pdf');
   const [pdfUploaded, setPdfUploaded] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState('');
+  const [rateLimit, setRateLimit] = useState<{remaining: number; limit: number} | null>(null);
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -86,6 +87,13 @@ export default function Home() {
         }),
       });
 
+      // Update rate limit info from headers
+      const remaining = response.headers.get('X-RateLimit-Remaining');
+      const limit = response.headers.get('X-RateLimit-Limit');
+      if (remaining && limit) {
+        setRateLimit({ remaining: parseInt(remaining), limit: parseInt(limit) });
+      }
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to generate resume');
@@ -143,6 +151,25 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Rate Limit Indicator */}
+        {rateLimit && (
+          <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-blue-600" />
+                <span className="text-sm font-medium text-blue-900">
+                  Remaining Resume Generations: {rateLimit.remaining} / {rateLimit.limit}
+                </span>
+              </div>
+              {rateLimit.remaining <= 2 && (
+                <span className="text-xs text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+                  {rateLimit.remaining === 0 ? 'Limit reached' : 'Running low'}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Progress Steps */}
         <div className="mb-12">
           <div className="flex items-center justify-center gap-4">

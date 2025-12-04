@@ -26,7 +26,7 @@ Vercel is the creators of Next.js and offers the best integration.
 
 3. **Deploy via CLI**
    ```powershell
-   cd d:\projects\project_1\ats-resume-builder
+   cd ats-resume-builder
    vercel
    ```
 
